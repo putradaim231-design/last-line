@@ -1,0 +1,190 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090909">
+<title>LASTLINE AI</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#090909;
+ color:white;
+ font-family:Arial,sans-serif;
+}
+header{
+ padding:22px;
+ background:#111;
+ border-bottom:1px solid #292929;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+}
+.logo{font-size:25px;font-weight:bold}
+.logo span{color:#ff2525}
+main{padding:20px;max-width:650px;margin:auto}
+.hero{
+ padding:25px;
+ background:linear-gradient(135deg,#251010,#101010);
+ border:1px solid #552020;
+ border-radius:15px;
+ margin-bottom:25px;
+}
+.hero h1{font-size:27px}
+.hero span{color:#ff3030}
+.card{
+ background:#151515;
+ border:1px solid #303030;
+ border-radius:14px;
+ padding:20px;
+ margin-bottom:16px;
+}
+.card h2{font-size:19px}
+button{
+ width:100%;
+ padding:14px;
+ border:0;
+ border-radius:9px;
+ background:#ed2525;
+ color:white;
+ font-weight:bold;
+ font-size:15px;
+ margin-top:12px;
+}
+button:disabled{opacity:.5}
+input[type=file]{
+ width:100%;
+ padding:13px;
+ background:#222;
+ color:white;
+ border-radius:8px;
+}
+.status{
+ color:#aaa;
+ font-size:13px;
+ margin-top:12px;
+}
+footer{
+ text-align:center;
+ color:#777;
+ padding:25px;
+ font-size:12px;
+}
+#preview{
+ position:absolute;
+ left:-10000px;
+ top:0;
+ width:750px;
+ padding:35px;
+ background:white;
+ color:black;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">LAST<span>LINE</span> AI</div>
+ <div>☰</div>
+</header>
+
+<main>
+
+<section class="hero">
+ <h1>WELCOME TO <span>LASTLINE AI</span></h1>
+ <p>Satu aplikasi untuk membantu aktivitas digital kamu.</p>
+ <p>Simple. Fast. Powerful.</p>
+</section>
+
+<section class="card">
+ <h2>📄 Word to PDF</h2>
+ <p>Ubah dokumen Microsoft Word (.docx) menjadi PDF.</p>
+
+ <input type="file" id="wordFile" accept=".docx">
+
+ <button id="convertBtn" onclick="convertWord()">
+ CONVERT TO PDF
+ </button>
+
+ <div class="status" id="status">
+ Belum ada dokumen yang dipilih.
+ </div>
+</section>
+
+<section class="card">
+ <h2>⚡ Fitur LASTLINE</h2>
+ <p>• Konversi Word ke PDF</p>
+ <p>• Tampilan dark mode</p>
+ <p>• Desain responsif Android</p>
+ <p>• Antarmuka sederhana</p>
+</section>
+
+<div id="preview"></div>
+
+</main>
+
+<footer>
+ LASTLINE © 2026<br>
+ Created by DAIMAGAIN11
+</footer>
+
+<script>
+async function convertWord(){
+
+ const file=document.getElementById("wordFile").files[0];
+ const status=document.getElementById("status");
+ const button=document.getElementById("convertBtn");
+ const preview=document.getElementById("preview");
+
+ if(!file){
+  status.textContent="Pilih file Word terlebih dahulu!";
+  return;
+ }
+
+ if(!file.name.toLowerCase().endsWith(".docx")){
+  status.textContent="Format yang didukung adalah DOCX.";
+  return;
+ }
+
+ button.disabled=true;
+ status.textContent="Sedang memproses dokumen...";
+
+ try{
+  const buffer=await file.arrayBuffer();
+
+  const result=await mammoth.convertToHtml(
+   {arrayBuffer:buffer}
+  );
+
+  preview.innerHTML=result.value;
+
+  const options={
+   margin:10,
+   filename:file.name.replace(/\.docx$/i,"")+".pdf",
+   image:{type:"jpeg",quality:0.98},
+   html2canvas:{scale:2,useCORS:true},
+   jsPDF:{unit:"mm",format:"a4",orientation:"portrait"}
+  };
+
+  await html2pdf().set(options).from(preview).save();
+
+  status.textContent="Berhasil! PDF sudah diunduh.";
+
+ }catch(error){
+  status.textContent="Gagal mengubah file. Periksa dokumen dan koneksi internet.";
+  console.error(error);
+ }finally{
+  button.disabled=false;
+ }
+}
+</script>
+
+</body>
+</html>
